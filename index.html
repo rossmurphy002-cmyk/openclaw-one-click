@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw — One-Click Free Deploy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080d;
+    --surface: #0f0f18;
+    --surface2: #161622;
+    --surface3: #1e1e2e;
+    --border: #262640;
+    --border-hi: #363658;
+    --text: #eeeef5;
+    --text2: #9999b3;
+    --text3: #5c5c78;
+    --accent: #7c5cff;
+    --accent2: #9b7fff;
+    --accent-bg: rgba(124,92,255,.1);
+    --green: #22d694;
+    --green-bg: rgba(34,214,148,.08);
+    --green-border: rgba(34,214,148,.2);
+    --orange: #f5a623;
+    --orange-bg: rgba(245,166,35,.08);
+    --orange-border: rgba(245,166,35,.2);
+    --red: #ff4466;
+    --r: 14px;
+    --rs: 10px;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,92,255,.07), transparent 60%), radial-gradient(ellipse 60% 50% at 80% 90%, rgba(34,214,148,.05), transparent 50%); pointer-events:none; z-index:-1; }
+  .wrap { max-width:800px; margin:0 auto; padding:0 24px; }
+  .hero { text-align:center; padding:72px 0 48px; }
+  .hero-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 16px; background:var(--green-bg); border:1px solid var(--green-border); border-radius:100px; font-size:12px; font-weight:700; color:var(--green); letter-spacing:.5px; text-transform:uppercase; margin-bottom:20px; }
+  .hero-badge .pulse { width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .hero h1 { font-size:clamp(32px,5vw,52px); font-weight:900; letter-spacing:-1px; line-height:1.1; margin-bottom:16px; }
+  .hero h1 .grad { background:linear-gradient(135deg,var(--text) 30%,var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { font-size:17px; color:var(--text2); max-width:540px; margin:0 auto 32px; }
+  .pills { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .pill { display:flex; align-items:center; gap:6px; padding:5px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:100px; font-size:12px; font-weight:600; color:var(--text2); }
+  .pill .free { color:var(--green); font-weight:800; }  .how-it-works { display:flex; gap:16px; margin:48px 0; }
+  .hiw-step { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:24px 20px; text-align:center; transition:border-color .3s, transform .3s; }
+  .hiw-step:hover { border-color:var(--border-hi); transform:translateY(-2px); }
+  .hiw-num { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--accent-bg); color:var(--accent2); font-size:14px; font-weight:800; margin-bottom:12px; }
+  .hiw-step h3 { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .hiw-step p { font-size:12px; color:var(--text3); line-height:1.5; }
+  .section { margin:48px 0; }
+  .section-title { font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:20px; }
+  .deploy-cards { display:flex; flex-direction:column; gap:16px; }
+  .deploy-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:28px; display:flex; align-items:center; gap:24px; transition:border-color .3s, box-shadow .3s; position:relative; overflow:hidden; }
+  .deploy-card:hover { border-color:var(--border-hi); box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  .deploy-card.recommended { border-color:rgba(34,214,148,.3); }
+  .deploy-card.recommended::before { content:'RECOMMENDED'; position:absolute; top:12px; right:-32px; background:var(--green); color:#000; font-size:9px; font-weight:800; letter-spacing:1px; padding:3px 40px; transform:rotate(45deg); }
+  .dc-icon { width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+  .dc-info { flex:1; }
+  .dc-info h3 { font-size:17px; font-weight:700; margin-bottom:2px; }
+  .dc-info .dc-meta { display:flex; gap:12px; align-items:center; margin-bottom:8px; }
+  .dc-tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px; }
+  .dc-tag.free { background:var(--green-bg); color:var(--green); border:1px solid var(--green-border); }
+  .dc-tag.trial { background:var(--orange-bg); color:var(--orange); border:1px solid var(--orange-border); }
+  .dc-info p { font-size:13px; color:var(--text2); line-height:1.5; }
+  .dc-action { flex-shrink:0; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 24px; border:none; border-radius:var(--rs); font-family:'Inter',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; text-decoration:none; white-space:nowrap; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:var(--accent2); box-shadow:0 4px 20px rgba(124,92,255,.4); transform:translateY(-1px); }
+  .btn-green { background:var(--green); color:#000; }
+  .btn-green:hover { box-shadow:0 4px 20px rgba(34,214,148,.4); transform:translateY(-1px); }
+  .prereq-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:24px 28px; margin-bottom:32px; }
+  .prereq-box h3 { font-size:15px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .prereq-box p { font-size:13px; color:var(--text2); margin-bottom:16px; line-height:1.6; }
+  .prereq-box .key-steps { display:flex; gap:12px; flex-wrap:wrap; }
+  .key-step { flex:1; min-width:180px; display:flex; gap:10px; align-items:flex-start; padding:12px 14px; background:var(--surface2); border-radius:var(--rs); font-size:12px; color:var(--text2); line-height:1.5; }
+  .key-step .ks-num { width:22px; height:22px; border-radius:50%; background:var(--accent-bg); color:var(--accent2); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .compare-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+  .compare-table th, .compare-table td { padding:12px 16px; text-align:left; font-size:13px; border-bottom:1px solid var(--border); }
+  .compare-table th { font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.8px; background:var(--surface2); }
+  .compare-table tr:last-child td { border-bottom:none; }
+  .compare-table .val-free { color:var(--green); font-weight:700; }
+  .compare-table .val-warn { color:var(--orange); font-weight:600; }
+  .compare-table .check { color:var(--green); }
+  .compare-table .cross { color:var(--text3); }
+  .after-deploy { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:28px; }
+  .after-deploy h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+  .ad-steps { display:flex; flex-direction:column; gap:14px; }
+  .ad-step { display:flex; gap:14px; align-items:flex-start; }
+  .ad-step .ad-num { width:28px; height:28px; border-radius:50%; background:var(--green-bg); border:1px solid var(--green-border); color:var(--green); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ad-step .ad-text { font-size:14px; color:var(--text2); }
+  .ad-step .ad-text strong { color:var(--text); }
+  .ad-step code { background:var(--surface2); padding:2px 8px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--green); }
+  .footer { text-align:center; padding:48px 0 32px; font-size:12px; color:var(--text3); border-top:1px solid var(--border); margin-top:48px; }
+  .footer a { color:var(--accent2); text-decoration:none; }
+  .footer a:hover { text-decoration:underline; }
+  @media (max-width:700px) { .how-it-works { flex-direction:column; } .deploy-card { flex-direction:column; text-align:center; gap:16px; } .dc-action { width:100%; } .dc-action .btn { width:100%; } .prereq-box .key-steps { flex-direction:column; } .dc-info .dc-meta { justify-content:center; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge"><span class="pulse"></span> 100% Free — No Credit Card</div>
+    <h1><span class="grad">Deploy OpenClaw<br>in One Click</span></h1>
+    <p>Your own AI assistant, running as a web app, powered by Google Gemini’s free API. Click a button, paste your key, done.</p>
+    <div class="pills">
+      <div class="pill">Hosting <span class="free">FREE</span></div>
+      <div class="pill">AI / LLM <span class="free">FREE</span></div>
+      <div class="pill">SSL <span class="free">FREE</span></div>
+      <div class="pill">Domain <span class="free">FREE</span></div>
+    </div>
+  </div>
+
+  <div class="how-it-works">
+    <div class="hiw-step">
+      <div class="hiw-num">1</div>
+      <h3>Get a free Gemini key</h3>
+      <p>30 seconds at Google AI Studio. No credit card needed.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-num">2</div>
+      <h3>Click Deploy</h3>
+      <p>Pick a platform below. Paste your key. Click deploy.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-num">3</div>
+      <h3>Start chatting</h3>
+      <p>Your AI assistant is live on a free URL with HTTPS.</p>
+    </div>
+  </div>
+
+  <div class="prereq-box">
+    <h3>🔑 First: grab your free Gemini API key</h3>
+    <p>This is the only thing you need before clicking deploy. Takes 30 seconds, no credit card.</p>
+    <div class="key-steps">
+      <div class="key-step">
+        <div class="ks-num">1</div>
+        <div>Go to <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent2)">aistudio.google.com/apikey</a></div>
+      </div>
+      <div class="key-step">
+        <div class="ks-num">2</div>
+        <div>Sign in with Google and click <strong style="color:var(--text)">"Create API Key"</strong></div>
+      </div>
+      <div class="key-step">
+        <div class="ks-num">3</div>
+        <div>Copy the key — you'll paste it on the next screen</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Choose your free platform</div>
+    <div class="deploy-cards">
+      <div class="deploy-card recommended">
+        <div class="dc-icon" style="background:linear-gradient(135deg,#1a1a2e,#2d2d4e)">🟢</div>
+        <div class="dc-info">
+          <h3>Deploy to Koyeb</h3>
+          <div class="dc-meta">
+            <span class="dc-tag free">FREE FOREVER</span>
+            <span style="font-size:11px;color:var(--text3)">No credit card required</span>
+          </div>
+          <p>Free nano instance, free subdomain (yourapp.koyeb.app), auto-HTTPS. Always on — never sleeps.</p>
+        </div>
+        <div class="dc-action">
+          <a href="https://app.koyeb.com/deploy?name=openclaw&type=docker&image=ghcr.io/openclaw/openclaw:latest&instance_type=free&regions=was&ports=18789;http;/&env[GOOGLE_API_KEY]=CHANGE_ME&env[GEMINI_MODEL]=gemini-2.5-flash" target="_blank" class="btn btn-green">Deploy Free →</a>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="dc-icon" style="background:linear-gradient(135deg,#1a2e1e,#2e4e30)">🔵</div>
+        <div class="dc-info">
+          <h3>Deploy to Render</h3>
+          <div class="dc-meta">
+            <span class="dc-tag free">FREE TIER</span>
+            <span style="font-size:11px;color:var(--text3)">Sleeps after 15 min idle</span>
+          </div>
+          <p>Free web service, free subdomain (yourapp.onrender.com), managed SSL. Cold starts ~30s after idle.</p>
+        </div>
+        <div class="dc-action">
+          <a href="#" onclick="showRenderInstructions(event)" class="btn btn-primary">Deploy Free →</a>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="dc-icon" style="background:linear-gradient(135deg,#2e1a2e,#4e2d4e)">🟣</div>
+        <div class="dc-info">
+          <h3>Deploy to Railway</h3>
+          <div class="dc-meta">
+            <span class="dc-tag trial">$5 FREE CREDIT</span>
+            <span style="font-size:11px;color:var(--text3)">Then $5/mo • Best setup wizard</span>
+          </div>
+          <p>One-click template with built-in setup wizard. The most polished experience.</p>
+        </div>
+        <div class="dc-action">
+          <a href="https://railway.com/deploy/openclaw" target="_blank" class="btn btn-primary">Deploy →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="render-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:24px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;max-width:520px;width:100%;max-height:80vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h3 style="font-size:18px;font-weight:700">Deploy to Render (Free)</h3>
+        <button onclick="closeRenderModal()" style="background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer">&times;</button>
+      </div>
+      <div class="ad-steps">
+        <div class="ad-step"><div class="ad-num">1</div><div class="ad-text"><strong>Fork the repo to your GitHub</strong><br><a href="https://github.com/openclaw/openclaw" target="_blank" style="color:var(--accent2)">github.com/openclaw/openclaw</a> → click "Fork"</div></div>
+        <div class="ad-step"><div class="ad-num">2</div><div class="ad-text"><strong>Go to Render and create a Web Service</strong><br><a href="https://dashboard.render.com/select-repo?type=web" target="_blank" style="color:var(--accent2)">dashboard.render.com</a> → Connect your fork</div></div>
+        <div class="ad-step"><div class="ad-num">3</div><div class="ad-text"><strong>Choose "Free" plan</strong> and add env var:<br><code>GOOGLE_API_KEY</code> = your Gemini key</div></div>
+        <div class="ad-step"><div class="ad-num">4</div><div class="ad-text"><strong>Click "Create Web Service"</strong><br>Done! Your app will be at <code>yourapp.onrender.com</code></div></div>
+      </div>
+      <div style="margin-top:20px;text-align:center">
+        <a href="https://dashboard.render.com/select-repo?type=web" target="_blank" class="btn btn-primary" style="width:100%">Open Render Dashboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Platform comparison</div>
+    <table class="compare-table">
+      <thead><tr><th>Feature</th><th>Koyeb</th><th>Render</th><th>Railway</th></tr></thead>
+      <tbody>
+        <tr><td>Monthly cost</td><td class="val-free">$0 forever</td><td class="val-free">$0 forever</td><td class="val-warn">$5 free, then $5/mo</td></tr>
+        <tr><td>Credit card needed</td><td class="check">No</td><td class="val-warn">Yes</td><td class="val-warn">Yes (after trial)</td></tr>
+        <tr><td>Free subdomain</td><td class="check">✓ .koyeb.app</td><td class="check">✓ .onrender.com</td><td class="check">✓ .up.railway.app</td></tr>
+        <tr><td>Free SSL / HTTPS</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+        <tr><td>Always on</td><td class="check">✓ Never sleeps</td><td class="val-warn">Sleeps after 15 min</td><td class="check">✓ Always on</td></tr>
+        <tr><td>Setup wizard</td><td class="cross">Manual env vars</td><td class="cross">Manual env vars</td><td class="check">✓ Built-in /setup UI</td></tr>
+        <tr><td>Persistent storage</td><td class="check">✓</td><td class="check">✓ Disk mount</td><td class="check">✓ Volume</td></tr>
+        <tr><td>Custom domain</td><td class="check">✓ Free</td><td class="check">✓ Free</td><td class="check">✓ Free</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">After deployment</div>
+    <div class="after-deploy">
+      <h3>Your app is live. Now what?</h3>
+      <div class="ad-steps">
+        <div class="ad-step"><div class="ad-num">1</div><div class="ad-text"><strong>Visit your free URL</strong> — e.g. <code>openclaw-xyz.koyeb.app</code></div></div>
+        <div class="ad-step"><div class="ad-num">2</div><div class="ad-text"><strong>Complete the setup wizard</strong> — choose Gemini as your provider, paste your API key</div></div>
+        <div class="ad-step"><div class="ad-num">3</div><div class="ad-text"><strong>Start chatting</strong> — the WebChat UI is your AI assistant, ready to go</div></div>
+        <div class="ad-step"><div class="ad-num">4</div><div class="ad-text"><strong>Turn it into a SaaS</strong> — add auth (Clerk, Auth0), billing (Stripe), and a custom domain when ready to charge customers</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Gemini free API limits</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:16px">Google Gemini’s free tier is extremely generous — more than enough for personal use and early SaaS customers.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
+        <div style="background:var(--surface2);border-radius:var(--rs);padding:16px;text-align:center"><div style="font-size:24px;font-weight:900;color:var(--green)">15</div><div style="font-size:11px;color:var(--text3);margin-top:2px">requests / minute</div></div>
+        <div style="background:var(--surface2);border-radius:var(--rs);padding:16px;text-align:center"><div style="font-size:24px;font-weight:900;color:var(--green)">1M+</div><div style="font-size:11px;color:var(--text3);margin-top:2px">tokens / day</div></div>
+        <div style="background:var(--surface2);border-radius:var(--rs);padding:16px;text-align:center"><div style="font-size:24px;font-weight:900;color:var(--green)">1M</div><div style="font-size:11px;color:var(--text3);margin-top:2px">context window</div></div>
+        <div style="background:var(--surface2);border-radius:var(--rs);padding:16px;text-align:center"><div style="font-size:24px;font-weight:900;color:var(--green)">$0</div><div style="font-size:11px;color:var(--text3);margin-top:2px">forever</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Powered by <a href="https://openclaw.ai" target="_blank">OpenClaw</a> (open source) + <a href="https://aistudio.google.com" target="_blank">Google Gemini</a> (free tier).<br>
+    Not affiliated with OpenClaw or Google. Just a setup helper.<br><br>
+    <span style="font-size:11px"><a href="https://github.com/openclaw/openclaw" target="_blank">GitHub</a> &middot; <a href="https://docs.openclaw.ai" target="_blank">Docs</a> &middot; <a href="https://discord.gg/openclaw" target="_blank">Discord</a></span>
+  </div>
+
+</div>
+
+<script>
+  function showRenderInstructions(e) { e.preventDefault(); document.getElementById('render-modal').style.display = 'flex'; }
+  function closeRenderModal() { document.getElementById('render-modal').style.display = 'none'; }
+  document.getElementById('render-modal')?.addEventListener('click', function(e) { if (e.target === this) closeRenderModal(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeRenderModal(); });
+</script>
+</body>
+</html>
